@@ -60,21 +60,23 @@ void setup() {
 
   // ------------- Init Oled --------------------- //
   // SSD1306_SWITCHCAPVCC = generate display voltage from 3.3V internally
-  // if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
-  //   Serial.println(F("SSD1306 allocation failed"));
-  //   for (;;)
-  //     ;  // Don't proceed, loop forever
-  // }
+  Wire.begin(32, 33);
+  if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+    Serial.println(F("SSD1306 allocation failed"));
+    for (;;)
+      ;  // Don't proceed, loop forever
+  }
 
-  // display.display();
-  // delay(2000); // Pause for 2 seconds
-  // display.clearDisplay();
+  display.display();
+  delay(2000); // Pause for 2 seconds
+  display.clearDisplay();
 }
 
 void loop() {
 
   // HSV_callibration();
   run();
+  
 }
 
 void run() {
@@ -128,22 +130,22 @@ void run() {
   if (red_count > green_count && red_count > yellow_count && red_count > DETECTION_THRESHOLD) {
     Serial.println("KEPUTUSAN: MERAH -> Berhenti");
     Motion(0, 0);
-    digitalWrite(LED_PIN, LOW);  // Contoh indikator
-    // OledPrint(2);
+    digitalWrite(LED_PIN, LOW);
+    OledPrint('R');
   } else if (yellow_count > red_count && yellow_count > green_count && yellow_count > DETECTION_THRESHOLD) {
     Serial.println("KEPUTUSAN: KUNING -> Pelan (PWM 100)");
     Motion(0, 0);
-    // OledPrint(1);
+    OledPrint('Y');
   } else if (green_count > red_count && green_count > yellow_count && green_count > DETECTION_THRESHOLD) {
     Serial.println("KEPUTUSAN: HIJAU -> Maju Penuh (PWM 255)");
     Motion(255, 0);
     digitalWrite(LED_PIN, HIGH);
-    // OledPrint(0);
+    OledPrint('G');
   } else {
     Serial.println("KEPUTUSAN: Tidak ada warna dominan, berhenti.");
     Motion(0, 0);
     digitalWrite(LED_PIN, LOW);
-    // OledPrint(9); // asal aja xixixi programmer males
+    OledPrint('W'); // asal aja xixixi programmer males
   }
 }
 void HSV_callibration() {
